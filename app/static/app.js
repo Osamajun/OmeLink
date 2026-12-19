@@ -1,7 +1,7 @@
 (() => {
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const $=id=>document.getElementById(id);
-const e={remote:$("remoteVideo"),local:$("localVideo"),placeholder:$("remotePlaceholder"),title:$("stageTitle"),hint:$("stageHint"),status:$("status"),messages:$("messages"),start:$("startBtn"),next:$("nextBtn"),mic:$("micBtn"),camera:$("cameraBtn"),end:$("endBtn"),report:$("reportBtn"),block:$("blockBtn"),gender:$("gender"),genderPref:$("genderPref"),country:$("country"),countryPref:$("countryPref"),chatForm:$("chatForm"),chatInput:$("chatInput"),send:$("sendBtn")};
+const e={remote:$("remoteVideo"),local:$("localVideo"),placeholder:$("remotePlaceholder"),title:$("stageTitle"),hint:$("stageHint"),status:$("status"),messages:$("messages"),start:$("startBtn"),next:$("nextBtn"),mic:$("micBtn"),camera:$("cameraBtn"),end:$("endBtn"),report:$("reportBtn"),block:$("blockBtn"),gender:$("gender"),genderPref:$("genderPref"),country:$("country"),countryPref:$("countryPref"),adult:$("adultConfirm"),chatForm:$("chatForm"),chatInput:$("chatInput"),send:$("sendBtn")};
 const countries=["Palestine","Jordan","Egypt","Saudi Arabia","United Arab Emirates","Turkey","Lebanon","Morocco","Algeria","Tunisia","Iraq","United States","United Kingdom","Germany","France","Spain","Italy","Canada","Brazil","India","Pakistan","Indonesia","Japan"];
 countries.forEach(c=>{for(const id of ["country","countryPref"]){const o=document.createElement("option");o.value=c;o.textContent=c;$(id).appendChild(o);}});
 let ws,stream,peer,authenticated=false,pendingIce=[];
@@ -31,7 +31,7 @@ case"blocked":await cleanup();status("User blocked");e.start.disabled=false;note
 case"reported":await cleanup();status("Report sent");e.start.disabled=false;note("Your report has been recorded.");break;
 case"error":status(m.message||"Something went wrong");e.start.disabled=false;break;
 }}
-async function start(){try{if(!e.country.value)throw Error("Please choose your country first.");if(!authenticated){const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData||""})});const d=await r.json();if(!r.ok)throw Error(d.error||"Open OmeLink from Telegram to continue.");authenticated=true;}await connect();await media();send({type:"find",gender:e.gender.value,gender_pref:e.genderPref.value,country:e.country.value,country_pref:e.countryPref.value});e.start.disabled=true;}catch(err){status(err.message);note(err.message);}}
+async function start(){try{if(!e.adult.checked)throw Error("You must confirm that you are 18 or older.");if(!e.country.value)throw Error("Please choose your country first.");if(!authenticated){const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg?.initData||""})});const d=await r.json();if(!r.ok)throw Error(d.error||"Open OmeLink from Telegram to continue.");authenticated=true;}await connect();await media();send({type:"find",gender:e.gender.value,gender_pref:e.genderPref.value,country:e.country.value,country_pref:e.countryPref.value,adult_confirmed:e.adult.checked});e.start.disabled=true;}catch(err){status(err.message);note(err.message);}}
 e.start.onclick=start;
 e.next.onclick=async()=>{send({type:"next"});await cleanup();e.start.disabled=false;await start();};
 e.end.onclick=async()=>{send({type:"end"});await cleanup();e.start.disabled=false;status("Ended");placeholder("Conversation ended","Tap Start to meet someone new");};
