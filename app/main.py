@@ -186,7 +186,10 @@ async def websocket_endpoint(ws: WebSocket):
                 gender_pref = message.get("gender_pref", "any")
                 country = str(message.get("country", ""))[:80]
                 country_pref = str(message.get("country_pref", ""))[:80]
-                if gender not in ("male", "female") or gender_pref not in ("male", "female", "any"):
+                if message.get("adult_confirmed") is not True:
+                    await ws.send_json({"type": "error", "message": "You must confirm that you are 18 or older to use OmeLink."})
+                    continue
+                if gender not ("male", "female") or gender_pref not in ("male", "female", "any"):
                     await ws.send_json({"type": "error", "message": "Choose your gender and matching preference."})
                     continue
                 if country not in COUNTRIES or (country_pref and country_pref not in COUNTRIES):
