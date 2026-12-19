@@ -31,6 +31,13 @@ partners: dict[int, int] = {}
 blocked: dict[int, set[int]] = defaultdict(set)
 reports: list[dict[str, Any]] = []
 
+COUNTRIES = {
+    "Palestine", "Jordan", "Egypt", "Saudi Arabia", "United Arab Emirates",
+    "Turkey", "Lebanon", "Morocco", "Algeria", "Tunisia", "Iraq",
+    "United States", "United Kingdom", "Germany", "France", "Spain",
+    "Italy", "Canada", "Brazil", "India", "Pakistan", "Indonesia", "Japan"
+}
+
 
 @dp.message(CommandStart())
 async def start_handler(message):
@@ -182,6 +189,9 @@ async def websocket_endpoint(ws: WebSocket):
                 if gender not in ("male", "female") or gender_pref not in ("male", "female", "any"):
                     await ws.send_json({"type": "error", "message": "Choose your gender and matching preference."})
                     continue
+                if country not in COUNTRIES or (country_pref and country_pref not in COUNTRIES):
+                    await ws.send_json({"type": "error", "message": "Choose a valid country."})
+                    continue
                 waiting[user_id] = {
                     "id": user_id, "gender": gender, "gender_pref": gender_pref,
                     "country": country, "country_pref": country_pref, "since": time.time()
@@ -197,8 +207,11 @@ async def websocket_endpoint(ws: WebSocket):
                     else:
                         payload["data"] = message.get("data")
                     await send_to(partner_id, payload)
-            elif kind in ("next", "end"):
-                await end_pair(user_id, kind)
+            elif kind == "next":
+                await end_pair(user_id, "next")
+                waiting.pop(user_id, None)
+            elif kind == "end":
+                await end_pair(user_id, "ended")
                 waiting.pop(user_id, None)
                 await ws.send_json({"type": "ended"})
             elif kind == "block":
